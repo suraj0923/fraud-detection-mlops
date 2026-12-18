@@ -1,0 +1,30 @@
+{
+  "0.05": {
+    "alerts": 2681,
+    "positives": 522,
+    "true_alerts": 368,
+    "precision": 0.1373,
+    "recall": 0.705
+  },
+  "0.1": {
+    "alerts": 1264,
+    "positives": 522,
+    "true_alerts": 289,
+    "precision": 0.2286,
+    "recall": 0.5536
+  },
+  "0.2": {
+    "alerts": 455,
+    "positives": 522,
+    "true_alerts": 168,
+    "precision": 0.3692,
+    "recall": 0.3218
+  },
+  "0.4": {
+    "alerts": 115,
+    "positives": 522,
+    "true_alerts": 70,
+    "precision": 0.6087,
+    "recall": 0.1341
+  }
+}
