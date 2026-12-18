@@ -28,3 +28,7 @@ For a disposable local broker, run docker compose up -d, set KAFKA_BOOTSTRAP=loc
 ## Threshold selection under a staffing constraint
 
 Run `python workload.py`. For each budget, maximize simulated true alerts on a separate validation stream (seed 31) over 100 thresholds, breaking ties in favor of fewer alerts. At a 500-review target, a 0.19 threshold yields 487 alerts on the original test replay, 177 confirmed synthetic events and 310 false positives. A threshold cannot enforce a hard capacity limit. A real queue would also require prioritization and monitoring.
+
+## Stress test a hard review cap
+
+Run `python stress.py` to compare a normal batch with 50% more unique events and 500 duplicate deliveries. Exact retries collapse by event ID. Conflicts stop the run. Rank eligible events by score with a deterministic ID tie-break and retain at most 500. Labels are used only for retrospective evaluation. [Inspect deferred positives](stress.json). This in-memory batch policy requires a complete window and is separate from the immediate Kafka consumer.

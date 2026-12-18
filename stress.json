@@ -1,0 +1,20 @@
+{
+  "normal": {
+    "events": 10000,
+    "duplicates": 0,
+    "eligible": 487,
+    "reviewed": 487,
+    "deferred": 0,
+    "detected": 177,
+    "deferred_positive": 0
+  },
+  "surge": {
+    "events": 15000,
+    "duplicates": 500,
+    "eligible": 735,
+    "reviewed": 500,
+    "deferred": 235,
+    "detected": 210,
+    "deferred_positive": 54
+  }
+}
