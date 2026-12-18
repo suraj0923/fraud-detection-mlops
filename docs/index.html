@@ -1,32 +1,62 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Payment review workload</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set the review budget</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#122f39;font:16px/1.55 system-ui}
-header,main{max-width:940px;margin:auto;padding:32px 5%}header{display:flex;justify-content:space-between;font:600 13px monospace;letter-spacing:.07em}a{color:#006956}h1{font:normal clamp(38px,6vw,64px)/1.05 Georgia;margin:0 0 18px;letter-spacing:-.04em}p{max-width:660px}
-section{background:white;padding:clamp(14px,4vw,40px);border:1px solid #d9ded9;border-radius:14px;margin:32px 0}select,button{font:inherit;background:white;color:inherit;border:1px solid #aabcb7;border-radius:7px;padding:8px;margin:4px}button{cursor:pointer}
-.row{margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px}b{font-variant-numeric:tabular-nums}.track{background:#eef1ee;border-radius:5px}.bar{height:13px;background:#12836d;border-radius:5px;margin-top:5px}.row:first-child .bar{background:#ca572e}small{color:#435c62}
-</style>
-<header>MOHAMMED SURAJ SHAIK <a href="https://github.com/suraj0923/fraud-detection-mlops">Source ↗</a></header>
-<main><h1>Payment review workload</h1><p>Raising the review threshold from 0.10 to 0.20 cuts alerts from 1,264 to 455, but catches 121 fewer simulated frauds.</p><section><label>View <select id="metric"></select></label>
-<button id="order">Sort by value</button><div id="plot" aria-live="polite"></div><small id="note"></small></section>
-<small>Aggregate snapshot · Synthetic demonstration · Bars start at zero and scale to the largest displayed value.</small></main>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;background:#f5f6f7;color:#162538;font:16px/1.55 system-ui;padding:3% 5%}nav,footer{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:14px}nav{border-bottom:1px solid #ccd5dd;padding-bottom:18px}nav b{margin-right:auto;letter-spacing:.08em;font-size:12px}a{color:#933750}h1{font:normal clamp(36px,6vw,62px)/1.06 Georgia;letter-spacing:-.04em;margin:40px 0 12px}p{max-width:720px}section,article{background:white;border:1px solid #dbe1e7;border-radius:14px;padding:clamp(12px,3vw,28px);margin:24px 0;overflow:auto}article{margin:0;border-top:4px solid #933750}strong{display:block;font-size:clamp(22px,4vw,36px);color:#933750}small,footer{color:#526277}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:26px 0}input,select,button{max-width:100%;font:inherit;padding:9px;border-radius:7px;border:1px solid #a2acb6;color:inherit;background:white;margin:5px}button{background:#933750;color:white;cursor:pointer}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #dee5ed}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;font-size:14px}svg{max-width:580px;width:100%;display:block;margin:auto}h2{font-size:20px}progress{accent-color:#933750;width:100%}footer{padding:18px 0}
+</style><nav><b>MOHAMMED SURAJ SHAIK</b><a href="snapshot.html">More charts</a><a href="https://github.com/suraj0923/fraud-detection-mlops">Code ↗</a></nav>
+<h1>Set the review budget</h1><p>Compare five staffing scenarios across 10,000 simulated payments. Each threshold was selected on a separate validation stream.</p><section><label>Target reviews <select id="budget"></select></label><div id="results"></div><p id="warning"></p></section><footer>Synthetic payments · <a href="https://github.com/suraj0923">All projects</a></footer>
 <script>
-const data={"alerts": ["By review threshold. Precision and recall range from zero to one.", {"0.05": 2681, "0.1": 1264, "0.2": 455, "0.4": 115}], "true_alerts": ["By review threshold. Precision and recall range from zero to one.", {"0.05": 368, "0.1": 289, "0.2": 168, "0.4": 70}], "precision": ["By review threshold. Precision and recall range from zero to one.", {"0.05": 0.1373, "0.1": 0.2286, "0.2": 0.3692, "0.4": 0.6087}], "recall": ["By review threshold. Precision and recall range from zero to one.", {"0.05": 0.705, "0.1": 0.5536, "0.2": 0.3218, "0.4": 0.1341}]};
-const select=document.querySelector('#metric'), plot=document.querySelector('#plot'), button=document.querySelector('#order');
-let sorted=false;
-for(const key of Object.keys(data)) select.add(new Option(key,key));
-function draw(){
- const [note,values]=data[select.value], pairs=Object.entries(values);
- if(sorted) pairs.sort((a,b)=>b[1]-a[1]);
- const max=Math.max(...Object.values(values))||1;
- plot.replaceChildren();
- for(const [name,value] of pairs){
- const row=document.createElement('div');row.className='row';
- row.innerHTML='<div class="line"><span></span><b></b></div><div class="track"><div class="bar"></div></div>';
- row.querySelector('span').textContent=name.replaceAll('_',' ');
- row.querySelector('b').textContent=value.toLocaleString('en-US',{maximumFractionDigits:5});
- row.querySelector('.bar').style.width=100*value/max+'%';plot.append(row)}
- document.querySelector('#note').textContent=note;
-}
-select.onchange=draw;button.onclick=()=>{sorted=!sorted;button.textContent=sorted?'Original order':'Sort by value';draw()};draw();
+const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%', cards=items=>'<div class="grid">'+Object.entries(items).map(([k,v])=>'<article><small>'+k+'</small><strong>'+v+'</strong></article>').join('')+'</div>';
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const data=[
+  {
+    "budget": 100,
+    "threshold": 0.46,
+    "validation_alerts": 96,
+    "alerts": 84,
+    "positives": 522,
+    "true_alerts": 60,
+    "precision": 0.7143,
+    "recall": 0.1149
+  },
+  {
+    "budget": 250,
+    "threshold": 0.31,
+    "validation_alerts": 231,
+    "alerts": 197,
+    "positives": 522,
+    "true_alerts": 101,
+    "precision": 0.5127,
+    "recall": 0.1935
+  },
+  {
+    "budget": 500,
+    "threshold": 0.19,
+    "validation_alerts": 500,
+    "alerts": 487,
+    "positives": 522,
+    "true_alerts": 177,
+    "precision": 0.3634,
+    "recall": 0.3391
+  },
+  {
+    "budget": 1000,
+    "threshold": 0.13,
+    "validation_alerts": 903,
+    "alerts": 893,
+    "positives": 522,
+    "true_alerts": 245,
+    "precision": 0.2744,
+    "recall": 0.4693
+  },
+  {
+    "budget": 2000,
+    "threshold": 0.07,
+    "validation_alerts": 1819,
+    "alerts": 1903,
+    "positives": 522,
+    "true_alerts": 329,
+    "precision": 0.1729,
+    "recall": 0.6303
+  }
+]
+;const menu=el('budget');data.forEach(d=>menu.add(new Option(d.budget,d.budget)));function draw(){let a=data[menu.selectedIndex];el('results').innerHTML=cards({'Threshold':a.threshold,'Alerts':a.alerts,'Frauds caught':a.true_alerts,'Missed':a.positives-a.true_alerts})+['precision','recall'].map(k=>'<p>'+k+' · '+pct(a[k])+'<progress max="1" value="'+a[k]+'"></progress></p>').join('');el('warning').textContent=(a.alerts-a.true_alerts)+' false alerts. Validation produced '+a.validation_alerts+' alerts. A threshold cannot guarantee a fixed workload.'}menu.selectedIndex=2;menu.onchange=draw;draw();
 </script></html>

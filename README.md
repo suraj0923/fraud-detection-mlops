@@ -21,6 +21,10 @@ The model uses amount, a foreign transaction flag and a simulated prior transact
 
 ## Verification and container
 
-Run `python3 -m unittest` in the project environment. Build the aggregate dashboard with `docker build -t portfolio-demo .` and start it with `docker run --rm -p 127.0.0.1:8080:8080 portfolio-demo`. Open http://localhost:8080. The image serves only the saved dashboard. Rerunning the analysis does not update the static snapshot.
+Run `python3 -m unittest` in the project environment. Build the aggregate dashboard with `docker build -t portfolio-demo .` and start it with `docker run --rm -p 127.0.0.1:8080:8080 portfolio-demo`. Open http://localhost:8080. The image serves a browser application and aggregate snapshots. Regenerating analysis files does not automatically refresh the embedded data.
 
 For a disposable local broker, run docker compose up -d, set KAFKA_BOOTSTRAP=localhost:9092 in the environment and wait for the broker to start. The standalone broker defaults support automatic topic creation. Stop it with docker compose down.
+
+## Threshold selection under a staffing constraint
+
+Run `python workload.py`. For each budget, maximize simulated true alerts on a separate validation stream (seed 31) over 100 thresholds, breaking ties in favor of fewer alerts. At a 500-review target, a 0.19 threshold yields 487 alerts on the original test replay, 177 confirmed synthetic events and 310 false positives. A threshold cannot enforce a hard capacity limit. A real queue would also require prioritization and monitoring.

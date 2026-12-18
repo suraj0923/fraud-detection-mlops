@@ -12,6 +12,7 @@ jobs:
           python-version: '3.14'
       - run: if test -f train.py; then python -m pip install -r requirements.txt; fi
       - run: python -m unittest discover -v
+      - run: node check-dashboard.js docs/index.html
       - run: docker build -t dashboard .
       - name: Verify dashboard after server startup
         run: |
@@ -21,3 +22,23 @@ jobs:
           addr=$(docker port "$id" 8080/tcp)
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 "http://$addr/" -o "$RUNNER_TEMP/dashboard.html"
           cmp "$RUNNER_TEMP/dashboard.html" docs/index.html
+  kafka:
+    runs-on: ubuntu-latest
+    env:
+      KAFKA_BOOTSTRAP: localhost:9092
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          docker compose up -d
+          trap 'docker compose down' EXIT
+          for i in {1..30}; do
+            docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list && break
+            sleep 2
+          done
+          python stream.py produce
+          python stream.py consume > scored.jsonl
+          test "$(wc -l < scored.jsonl)" -eq 100

@@ -13,3 +13,9 @@ class ReplayTests(unittest.TestCase):
         low, high = [evaluate(w, generate(4, 500), t) for t in (.05, .4)]
         self.assertGreater(low["alerts"], high["alerts"])
         self.assertGreaterEqual(low["recall"], high["recall"])
+
+    def test_budget(self):
+        from workload import choose
+        rows = [dict(alerts=90,true_alerts=10),dict(alerts=95,true_alerts=12)]
+        self.assertEqual(choose(rows,92), rows[0])
+        self.assertIsNone(choose(rows,0))
