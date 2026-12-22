@@ -1,0 +1,155 @@
+{
+  "initial_comparison": [
+    {
+      "model": "rules",
+      "alerts": 600,
+      "true_alerts": 87,
+      "precision": 0.145,
+      "recall": 0.4416,
+      "cost": 13895.83,
+      "average_precision": 0.1594
+    },
+    {
+      "model": "logistic",
+      "alerts": 586,
+      "true_alerts": 73,
+      "precision": 0.1246,
+      "recall": 0.3706,
+      "cost": 23217.94,
+      "average_precision": 0.1545
+    },
+    {
+      "model": "boosting",
+      "alerts": 600,
+      "true_alerts": 110,
+      "precision": 0.1833,
+      "recall": 0.5584,
+      "cost": 11110.42,
+      "average_precision": 0.2918
+    }
+  ],
+  "months": [
+    {
+      "month": 5,
+      "champion": 1,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.5118,
+      "precision": 0.1837,
+      "cost": 10718.98,
+      "frozen_recall": 0.5118,
+      "frozen_cost": 10718.98
+    },
+    {
+      "month": 6,
+      "champion": 1,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.4459,
+      "precision": 0.1776,
+      "cost": 13797.07,
+      "frozen_recall": 0.4459,
+      "frozen_cost": 13797.07
+    },
+    {
+      "month": 7,
+      "champion": 1,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.4439,
+      "precision": 0.1517,
+      "cost": 10988.35,
+      "frozen_recall": 0.4439,
+      "frozen_cost": 10988.35
+    },
+    {
+      "month": 8,
+      "champion": 2,
+      "model": "boosting",
+      "action": "promoted v2",
+      "drifted": "none",
+      "recall": 0.3671,
+      "precision": 0.3383,
+      "cost": 49472.14,
+      "frozen_recall": 0.3508,
+      "frozen_cost": 51686.14
+    },
+    {
+      "month": 9,
+      "champion": 2,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.3554,
+      "precision": 0.34,
+      "cost": 47731.05,
+      "frozen_recall": 0.3432,
+      "frozen_cost": 49405.09
+    },
+    {
+      "month": 10,
+      "champion": 2,
+      "model": "boosting",
+      "action": "v3 rejected",
+      "drifted": "none",
+      "recall": 0.327,
+      "precision": 0.315,
+      "cost": 58232.56,
+      "frozen_recall": 0.2993,
+      "frozen_cost": 62676.89
+    },
+    {
+      "month": 11,
+      "champion": 4,
+      "model": "boosting",
+      "action": "promoted v4",
+      "drifted": "none",
+      "recall": 0.4647,
+      "precision": 0.4167,
+      "cost": 34727.96,
+      "frozen_recall": 0.368,
+      "frozen_cost": 44956.96
+    },
+    {
+      "month": 12,
+      "champion": 4,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.4422,
+      "precision": 0.4141,
+      "cost": 39643.32,
+      "frozen_recall": 0.3835,
+      "frozen_cost": 44930.68
+    },
+    {
+      "month": 13,
+      "champion": 4,
+      "model": "boosting",
+      "action": "kept",
+      "drifted": "none",
+      "recall": 0.4895,
+      "precision": 0.4283,
+      "cost": 34341.94,
+      "frozen_recall": 0.3771,
+      "frozen_cost": 48145.04
+    },
+    {
+      "month": 14,
+      "champion": 5,
+      "model": "boosting",
+      "action": "promoted v5",
+      "drifted": "none",
+      "recall": 0.4946,
+      "precision": 0.4583,
+      "cost": 35862.56,
+      "frozen_recall": 0.3273,
+      "frozen_cost": 55533.52
+    }
+  ],
+  "total_cost": 335515.93,
+  "frozen_total_cost": 392838.72
+}

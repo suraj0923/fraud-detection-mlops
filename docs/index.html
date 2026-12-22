@@ -1,62 +1,14 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set the review budget</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1040px;background:#f5f6f7;color:#162538;font:16px/1.55 system-ui;padding:3% 5%}nav,footer{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:14px}nav{border-bottom:1px solid #ccd5dd;padding-bottom:18px}nav b{margin-right:auto;letter-spacing:.08em;font-size:12px}a{color:#933750}h1{font:normal clamp(36px,6vw,62px)/1.06 Georgia;letter-spacing:-.04em;margin:40px 0 12px}p{max-width:720px}section,article{background:white;border:1px solid #dbe1e7;border-radius:14px;padding:clamp(12px,3vw,28px);margin:24px 0;overflow:auto}article{margin:0;border-top:4px solid #933750}strong{display:block;font-size:clamp(22px,4vw,36px);color:#933750}small,footer{color:#526277}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:26px 0}input,select,button{max-width:100%;font:inherit;padding:9px;border-radius:7px;border:1px solid #a2acb6;color:inherit;background:white;margin:5px}button{background:#933750;color:white;cursor:pointer}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #dee5ed}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;font-size:14px}svg{max-width:580px;width:100%;display:block;margin:auto}h2{font-size:20px}progress{accent-color:#933750;width:100%}footer{padding:18px 0}
-</style><nav><b>MOHAMMED SURAJ SHAIK</b><a href="snapshot.html">More charts</a><a href="https://github.com/suraj0923/fraud-detection-mlops">Code ↗</a></nav>
-<h1>Set the review budget</h1><p>Compare five staffing scenarios across 10,000 simulated payments. Each threshold was selected on a separate validation stream.</p><section><label>Target reviews <select id="budget"></select></label><div id="results"></div><p id="warning"></p></section><section><small>Further analysis</small><h2>What changes during a surge?</h2><p>With 15,000 unique transactions, 735 crossed the threshold. A 500-review cap deferred 235, including 54 simulated positives. Duplicate deliveries did not consume capacity.</p><a href="https://github.com/suraj0923/fraud-detection-mlops/blob/main/stress.json">View the replay ↗</a> · <a href="https://github.com/suraj0923/fraud-detection-mlops/actions">Test history</a></section><footer>Synthetic payments · <a href="https://github.com/suraj0923">All projects</a></footer>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Does retraining pay off?</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:960px;background:#f5f6f7;color:#162538;font:16px/1.55 system-ui;padding:20px 16px}a{color:#8a2f4d}h1{font:normal 40px/1.1 Georgia}section{background:#fff;border:1px solid #dbe1e7;border-radius:12px;padding:18px;margin:18px 0;overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #dee5ed}td:first-child,th:first-child{text-align:left}select{font:inherit;max-width:100%;padding:6px}footer{color:#526277;font-size:14px}</style>
+<nav><b>MOHAMMED SURAJ SHAIK</b> · <a href="https://github.com/suraj0923/fraud-detection-mlops">Code</a></nav>
+<h1>Does retraining pay off?</h1><p>Over ten simulated months, monitored retraining cost 335,516 against 392,839 for a model never updated (14.6% lower).</p>
+<section><label>View <select id="view"></select></label><div id="grid"></div></section>
+<footer>Every transaction is generated and fictional. Costs use an assumed review price and say nothing about real payment fraud.</footer>
 <script>
-const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%', cards=items=>'<div class="grid">'+Object.entries(items).map(([k,v])=>'<article><small>'+k+'</small><strong>'+v+'</strong></article>').join('')+'</div>';
-const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-const data=[
-  {
-    "budget": 100,
-    "threshold": 0.46,
-    "validation_alerts": 96,
-    "alerts": 84,
-    "positives": 522,
-    "true_alerts": 60,
-    "precision": 0.7143,
-    "recall": 0.1149
-  },
-  {
-    "budget": 250,
-    "threshold": 0.31,
-    "validation_alerts": 231,
-    "alerts": 197,
-    "positives": 522,
-    "true_alerts": 101,
-    "precision": 0.5127,
-    "recall": 0.1935
-  },
-  {
-    "budget": 500,
-    "threshold": 0.19,
-    "validation_alerts": 500,
-    "alerts": 487,
-    "positives": 522,
-    "true_alerts": 177,
-    "precision": 0.3634,
-    "recall": 0.3391
-  },
-  {
-    "budget": 1000,
-    "threshold": 0.13,
-    "validation_alerts": 903,
-    "alerts": 893,
-    "positives": 522,
-    "true_alerts": 245,
-    "precision": 0.2744,
-    "recall": 0.4693
-  },
-  {
-    "budget": 2000,
-    "threshold": 0.07,
-    "validation_alerts": 1819,
-    "alerts": 1903,
-    "positives": 522,
-    "true_alerts": 329,
-    "precision": 0.1729,
-    "recall": 0.6303
-  }
-]
-;const menu=el('budget');data.forEach(d=>menu.add(new Option(d.budget,d.budget)));function draw(){let a=data[menu.selectedIndex];el('results').innerHTML=cards({'Threshold':a.threshold,'Alerts':a.alerts,'Frauds caught':a.true_alerts,'Missed':a.positives-a.true_alerts})+['precision','recall'].map(k=>'<p>'+k+' · '+pct(a[k])+'<progress max="1" value="'+a[k]+'"></progress></p>').join('');el('warning').textContent=(a.alerts-a.true_alerts)+' false alerts. Validation produced '+a.validation_alerts+' alerts. A threshold cannot guarantee a fixed workload.'}menu.selectedIndex=2;menu.onchange=draw;draw();
+const views={"Month by month": [{"month": 5, "model": "boosting", "action": "kept", "recall": 0.5118, "precision": 0.1837, "cost": 10718.98, "frozen_recall": 0.5118, "frozen_cost": 10718.98}, {"month": 6, "model": "boosting", "action": "kept", "recall": 0.4459, "precision": 0.1776, "cost": 13797.07, "frozen_recall": 0.4459, "frozen_cost": 13797.07}, {"month": 7, "model": "boosting", "action": "kept", "recall": 0.4439, "precision": 0.1517, "cost": 10988.35, "frozen_recall": 0.4439, "frozen_cost": 10988.35}, {"month": 8, "model": "boosting", "action": "promoted v2", "recall": 0.3671, "precision": 0.3383, "cost": 49472.14, "frozen_recall": 0.3508, "frozen_cost": 51686.14}, {"month": 9, "model": "boosting", "action": "kept", "recall": 0.3554, "precision": 0.34, "cost": 47731.05, "frozen_recall": 0.3432, "frozen_cost": 49405.09}, {"month": 10, "model": "boosting", "action": "v3 rejected", "recall": 0.327, "precision": 0.315, "cost": 58232.56, "frozen_recall": 0.2993, "frozen_cost": 62676.89}, {"month": 11, "model": "boosting", "action": "promoted v4", "recall": 0.4647, "precision": 0.4167, "cost": 34727.96, "frozen_recall": 0.368, "frozen_cost": 44956.96}, {"month": 12, "model": "boosting", "action": "kept", "recall": 0.4422, "precision": 0.4141, "cost": 39643.32, "frozen_recall": 0.3835, "frozen_cost": 44930.68}, {"month": 13, "model": "boosting", "action": "kept", "recall": 0.4895, "precision": 0.4283, "cost": 34341.94, "frozen_recall": 0.3771, "frozen_cost": 48145.04}, {"month": 14, "model": "boosting", "action": "promoted v5", "recall": 0.4946, "precision": 0.4583, "cost": 35862.56, "frozen_recall": 0.3273, "frozen_cost": 55533.52}], "First model comparison": [{"model": "rules", "alerts": 600, "true_alerts": 87, "precision": 0.145, "recall": 0.4416, "cost": 13895.83, "average_precision": 0.1594}, {"model": "logistic", "alerts": 586, "true_alerts": 73, "precision": 0.1246, "recall": 0.3706, "cost": 23217.94, "average_precision": 0.1545}, {"model": "boosting", "alerts": 600, "true_alerts": 110, "precision": 0.1833, "recall": 0.5584, "cost": 11110.42, "average_precision": 0.2918}], "Review budgets (simple model)": [{"budget": 100, "threshold": 0.46, "validation_alerts": 96, "alerts": 84, "positives": 522, "true_alerts": 60, "precision": 0.7143, "recall": 0.1149}, {"budget": 250, "threshold": 0.31, "validation_alerts": 231, "alerts": 197, "positives": 522, "true_alerts": 101, "precision": 0.5127, "recall": 0.1935}, {"budget": 500, "threshold": 0.19, "validation_alerts": 500, "alerts": 487, "positives": 522, "true_alerts": 177, "precision": 0.3634, "recall": 0.3391}, {"budget": 1000, "threshold": 0.13, "validation_alerts": 903, "alerts": 893, "positives": 522, "true_alerts": 245, "precision": 0.2744, "recall": 0.4693}, {"budget": 2000, "threshold": 0.07, "validation_alerts": 1819, "alerts": 1903, "positives": 522, "true_alerts": 329, "precision": 0.1729, "recall": 0.6303}]};
+const el=id=>document.getElementById(id);
+for(const k in views)el('view').add(new Option(k,k));
+const table=list=>'<table><tr>'+Object.keys(list[0]).map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr>'+list.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+const render=()=>{el('grid').innerHTML=table(views[el('view').value]||views['Month by month'])};
+el('view').onchange=render;render();
 </script></html>

@@ -44,6 +44,27 @@ def evaluate(weights, events, threshold):
                 precision=round(hits/max(alerts, 1), 4), recall=round(hits/max(positives, 1), 4))
 
 
+def handle(raw, weights, seen):
+    """Classify one message as scored, duplicate or rejected. Never raises on bad input."""
+    try:
+        event = json.loads(raw)
+        key = event["id"]
+        values = (event["amount"], event["foreign"], event["recent"])
+        if (not isinstance(key, str) or not key
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values)
+                or not 0 <= values[0] < 1e9 or values[1] not in (0, 1) or not 0 <= values[2] <= 1000):
+            raise ValueError("invalid field")
+    except (ValueError, KeyError, TypeError, RecursionError) as error:
+        return "rejected", f"rejected message: {type(error).__name__}"
+    if key in seen:
+        if seen[key] == values:
+            return "duplicate", None
+        return "rejected", "rejected message: conflicting replay"
+    seen[key] = values
+    probability = score(weights, event)
+    return "scored", dict(id=key, score=probability, review=probability >= 0.1)
+
+
 def kafka(mode, weights):
     from kafka import KafkaConsumer, KafkaProducer
     import os
@@ -55,12 +76,20 @@ def kafka(mode, weights):
             producer.send("demo-payments", json.dumps(event).encode()).get(timeout=10)
         producer.close()
     elif mode == "consume":
-        consumer = KafkaConsumer("demo-payments", bootstrap_servers=broker,
-                                 auto_offset_reset="earliest", consumer_timeout_ms=15000)
+        consumer = KafkaConsumer("demo-payments", bootstrap_servers=broker, group_id="demo-review",
+                                 auto_offset_reset="earliest", enable_auto_commit=False,
+                                 consumer_timeout_ms=30000)
+        dead = KafkaProducer(bootstrap_servers=broker)
+        seen = {}
         for message in consumer:
-            event = json.loads(message.value)
-            probability = score(weights, event)
-            print(json.dumps(dict(id=event["id"], score=probability, review=probability >= 0.1)))
+            kind, result = handle(message.value, weights, seen)
+            if kind == "scored":
+                print(json.dumps(result), flush=True)
+            elif kind == "rejected":
+                dead.send("demo-payments-dlq", message.value or b"").get(timeout=10)
+                print(result, file=sys.stderr)
+            consumer.commit()  # after the work, so a crash repeats a message rather than losing it
+        dead.close()
         consumer.close()
     else:
         raise ValueError("Choose produce or consume")
