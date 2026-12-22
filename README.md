@@ -27,6 +27,7 @@ python3 train.py rollback   # return to the previous champion
 - **Candidates:** hand-written rules, logistic regression and gradient boosting.
 - **Policy:** rank by probability times amount, review at most 3%, choose the threshold by review cost plus missed amounts.
 - **Registry:** versioned files with a champion pointer and rollback.
+- **Triggers:** input drift, a recall drop of more than 5 points, or three months without a refresh.
 - **Gate:** a challenger must be at least 2% cheaper on the newest labelled month, without losing more than 2 points of recall.
 
 | Ten live months (simulated) | Total cost |
@@ -34,7 +35,7 @@ python3 train.py rollback   # return to the previous champion
 | Monitored retraining | 335,516 |
 | First model, never updated | 392,839 |
 
-**What did not work:** the input drift check (PSI of 0.2 or more) never fired, because the new pattern is only about 3% of traffic. Scheduled quarterly refreshes adapted the model. Drift monitoring alone would have missed it.
+**What did not work:** the input drift check (PSI of 0.2 or more) never fired, because the new pattern is only about 3% of traffic. Retraining was triggered three times by a drop in recall, measured once delayed labels arrived, and once by the quarterly schedule. One challenger was rejected. Drift monitoring alone would have missed the change.
 
 The first version of the generator made fraud too faint to learn and was redesigned once, so these figures show that the machinery works, not how well any method detects real fraud. The registry is local and not meant for concurrent writers. The Kafka consumer still uses the simple three-input model, not the registry champion.
 
